@@ -6,8 +6,10 @@ import "./party.css";
 import "./arcade.css";
 import "./spot.css";
 
-createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const root = createRoot(document.getElementById("root"));
+const isMoon = /^\/moon(?:\/(?:practice|[0-9a-f]{16}))?\/?$/.test(location.pathname);
+if (isMoon) {
+  import("./moon/Moon.jsx").then(({ Moon }) => root.render(<React.StrictMode><Moon /></React.StrictMode>));
+} else {
+  root.render(<React.StrictMode><App /></React.StrictMode>);
+}

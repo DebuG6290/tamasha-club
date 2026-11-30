@@ -1,0 +1,6 @@
+.club-moon-link { display:flex; align-items:center; gap:12px; padding:12px 15px; margin-top:16px; border:1px solid #7b917d; border-radius:11px; background:#183832; color:#fff5d9; text-decoration:none; text-align:left; }
+.club-moon-link:hover { background:#254a40; }
+.club-moon-link img { width:52px; height:45px; object-fit:contain; flex-shrink:0; background:#f2e4c5; border-radius:6px; }
+.club-moon-link span { flex:1; }
+.club-moon-link strong { display:block; font:600 19px/1.2 Georgia,serif; }
+.club-moon-link small { display:block; margin-top:3px; font:500 12px/1.35 'Segoe UI',Arial,sans-serif; color:#e2e8d3; }

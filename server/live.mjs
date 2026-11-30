@@ -1,7 +1,11 @@
 import {WebSocketServer,WebSocket} from 'ws';
+import {moonSockets} from './moon-sockets.mjs';
+import {roomCodePattern} from './moon-rooms.mjs';
 import {rooms,view,playerAction} from './rooms.mjs';
 
 export function attachLive(server,{publicOrigins=''}={}){
+  const upgradeMoon=moonSockets(server);
+  const moonPath=new RegExp('^/api/moon/rooms/('+roomCodePattern+')/socket$');
   const allowed=new Set(publicOrigins.split(',').map(s=>s.trim().replace(/\/$/,'' )).filter(Boolean));
   const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:false});
   const send=(ws,value)=>{if(ws.readyState===WebSocket.OPEN&&ws.bufferedAmount<128*1024)ws.send(JSON.stringify(value));};
@@ -10,6 +14,8 @@ export function attachLive(server,{publicOrigins=''}={}){
     const match=url.pathname.match(/^\/api\/rooms\/([A-Z]{4})\/socket$/),room=match&&rooms.get(match[1]),token=url.searchParams.get('token');
     const host=room&&token===room.hostToken,player=room?.players.find(p=>p.token===token),origin=req.headers.origin;
     const sameHost=origin===`https://${req.headers.host}`||origin===`http://${req.headers.host}`;
+    const moon=moonPath.exec(url.pathname);
+    if(moon&&(!origin||sameHost||allowed.has(origin))){upgradeMoon(req,socket,head,moon[1]);return}
     if(!room||!host&&!player||origin&&!sameHost&&!allowed.has(origin)){socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');socket.destroy();return}
     wss.handleUpgrade(req,socket,head,ws=>{ws.room=room;ws.token=token;ws.host=host;ws.player=player;ws.alive=true;wss.emit('connection',ws)});
   });

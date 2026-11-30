@@ -1,3 +1,4 @@
+import {moonApiHandler} from './moon-rooms.mjs';
 import {makeTerrace,resolveTerrace,nextTerrace,arena,collapsing,DIRECTIONS,makeCards,legalCard,actCards,drawCards,advanceCards,makeAuto,autoRole,resolveAuto,standings} from './engine.mjs';
 import {isParty,makeParty,partyView,partyAction,advanceParty,partyTimeout,partyBotAction,partySeconds,partyStandings} from './party.mjs';
 import {isArcade,makeArcade,tickArcade,nextArcade,arcadeView,arcadeStandings,arcadeFire,arcadeSteer,arcadeBot} from './arcade.mjs';
@@ -201,6 +202,7 @@ export function tick(now=Date.now()){for(const room of rooms.values())tickRoom(r
 export function networkURLs(){return []}
 export function apiHandler(req,res,next){
   const url=new URL(req.url,'http://local');if(!url.pathname.startsWith('/api/'))return next();
+  if(url.pathname.startsWith('/api/moon/'))return moonApiHandler(req,res,url.pathname);
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   const send=(status,obj)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(obj))};
   if(url.pathname==='/api/network'){send(200,{urls:networkURLs(Number(req.headers.host?.split(':').at(-1))||4173)});return}
