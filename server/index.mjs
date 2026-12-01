@@ -29,7 +29,8 @@ export function createGameServer({publicOrigins=process.env.PUBLIC_ORIGINS||'',s
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end('Method not allowed');return}
     let pathname;
     try{pathname=decodeURIComponent(url.pathname)}catch{res.writeHead(400);res.end('Bad path');return}
-    const appRoute=pathname==='/'||/^\/(host|play)\/[A-Z]{4}$/.test(pathname)||/^\/moon(?:\/(?:practice|[0-9a-f]{16}))?\/?$/.test(pathname);
+    const pooraRoute=/^\/poora-scene(?:\/(?:try|(?:watch\/)?[A-HJ-NP-Z2-9]{6}))?\/?$/i.test(pathname);
+    const appRoute=pathname==='/'||pooraRoute||/^\/(host|play)\/[A-Z]{4}$/.test(pathname)||/^\/moon(?:\/(?:practice|[0-9a-f]{16}))?\/?$/.test(pathname);
     const target=path.resolve(staticRoot,appRoute?'index.html':`.${pathname}`);
     const relative=path.relative(staticRoot,target);
     if(relative.startsWith('..')||path.isAbsolute(relative)||pathname.includes('\0')){res.writeHead(403);res.end('Forbidden');return}

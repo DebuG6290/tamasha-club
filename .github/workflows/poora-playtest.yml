@@ -1,0 +1,54 @@
+name: Poora Scene browser playtest
+on:
+  pull_request:
+    paths:
+      - 'src/poora/**'
+      - '**/poora*.mjs'
+      - 'netlify/edge-functions/poora-rooms.js'
+      - 'public/assets/poora/**'
+      - '.github/workflows/poora-playtest.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/poora/**'
+      - '**/poora*.mjs'
+      - 'netlify/edge-functions/poora-rooms.js'
+      - 'public/assets/poora/**'
+      - '.github/workflows/poora-playtest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare Chrome test driver
+        run: |
+          npm install --prefix "$RUNNER_TEMP/poora-driver" --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          echo "POORA_PLAYWRIGHT=$RUNNER_TEMP/poora-driver/node_modules/playwright-core" >> "$GITHUB_ENV"
+          echo "POORA_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Build and start the review version
+        if: github.event_name == 'pull_request'
+        run: |
+          npm run build
+          POORA_DB_PATH="$RUNNER_TEMP/poora.sqlite" node server/index.mjs > "$RUNNER_TEMP/poora-server.log" 2>&1 &
+      - name: Play two editions on three phones and one projector
+        env:
+          POORA_TEST_ORIGIN: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://tamasha-club.netlify.app' }}
+          POORA_SCREENSHOTS: ${{ runner.temp }}/poora-photos
+        run: node tests/browser/poora-playtest.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: poora-browser-screens
+          path: ${{ runner.temp }}/poora-photos
+          if-no-files-found: ignore
+          retention-days: 7
+

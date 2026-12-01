@@ -8,6 +8,14 @@ Select **Tournament** in the lobby to choose a playlist and repeat count. Games 
 
 The earlier Terrace Tamasha, Rang Rumble and Auto Duo prototypes remain under **Earlier prototypes**. Demo players preview screens and scoring; they cannot replace real people speaking and interpreting clues. Optional tilt uses browser motion sensors over HTTPS, with a permission button where required and touch fallback. Actual gyro feel and haptics still need testing on physical iPhone/Android devices.
 
+## Poora Scene!
+
+[Open the photo desk](https://tamasha-club.netlify.app/poora-scene) from the club entrance or host lobby. One player creates a newsroom and shares the six-character invitation or QR code. Three to six players use their own phones. A TV or projector can open the spectator link without taking a seat. The warm-up at `/poora-scene/try` is playable alone or by passing one screen to a friend.
+
+Each of two editions deals a different illustrated assignment to every photographer. Scrub the six-second clip and crop a frame in 30 seconds. Read two anonymous prints, with 12 seconds each to pick a headline and the edge hiding the giveaway. A missed headline scores zero for both people. A correct headline with a missed edge awards two each. Getting both awards three to the reader and one to the photographer. Timed-out photographs use a preset and award zero photographer points. The full-room reveal plays automatically. Tied winners share the front page.
+
+The 24 assignments cover 12 settings. A full six-person rematch can use 12 fresh scenes. Invitations, deadlines, seat-specific views, replay protection and scoring share one implementation on Netlify Blobs and the standalone Node server. The Node storage path defaults to `data/poora.sqlite` and can be set with `POORA_DB_PATH`. Use the same room link and browser to resume a seat. Rooms expire after 24 hours without a saved change.
+
 ## Fine, Keep the Moon
 
 ![The lamplit lost-property counter and illustrated objects in Fine, Keep the Moon](docs/moon-preview.webp)
@@ -29,7 +37,7 @@ Open the service's HTTPS URL on the projector laptop. That same URL serves the s
 
 ## Netlify screens + Node game server
 
-Netlify hosts the screens and the complete Fine, Keep the Moon game. The projector party games also need a running Node web service for their rooms and moves.
+Netlify hosts the screens and both the complete Poora Scene! and Fine, Keep the Moon games. The projector party games also need a running Node web service for their rooms and moves.
 
 1. Create the Node service above and copy its HTTPS URL.
 2. Import this repository into Netlify. Build/publish settings are in `netlify.toml`.
