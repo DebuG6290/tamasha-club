@@ -16,7 +16,8 @@ export function writeStore(key, value) {
 export function randomKey() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, '0')).join('');
 }
-const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+const nativeNetlify = import.meta.env.VITE_MOON_BACKEND === 'netlify';
+const apiBase = nativeNetlify ? '' : (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
 const seatKey = code => 'tamasha:moon:seat:' + code;
 
 async function request(path, key, body) {
@@ -64,11 +65,15 @@ export function useCounter(code) {
   }, []);
   useEffect(() => {
     if (!key) return;
-    let stopped = false, socket, pollTimer, reconnectTimer, attempts = 0, terminal = false;
+    let stopped = false, socket, pollTimer, reconnectTimer, attempts = 0, terminal = false, startedSocket = false;
     const poll = async () => {
       try {
         const next = await request('/' + code + '/state', key);
-        if (!stopped) { accept(next); setError(''); }
+        if (!stopped) {
+          accept(next); setError('');
+          if (next.status === 'abandoned') { terminal = true; socket?.close(); }
+          else if (!nativeNetlify && next.transport !== 'poll' && !startedSocket) { startedSocket = true; connect(); }
+        }
       } catch (e) {
         if (!stopped) {
           setOnline(false); setError(e.message);
@@ -76,7 +81,8 @@ export function useCounter(code) {
           if (terminal) { setUnavailable(true); socket?.close(); }
         }
       } finally {
-        if (!stopped && !terminal) pollTimer = setTimeout(poll, socket?.readyState === WebSocket.OPEN ? 10000 : 1600);
+        const interval = document.hidden || socket?.readyState === WebSocket.OPEN ? 10000 : 1800;
+        if (!stopped && !terminal) pollTimer = setTimeout(poll, interval);
       }
     };
     const connect = () => {
@@ -89,7 +95,7 @@ export function useCounter(code) {
       socket.onerror = () => {};
       socket.onclose = () => { if (!stopped && !terminal) reconnectTimer = setTimeout(connect, Math.min(7000, 800 * 2 ** attempts++)); };
     };
-    poll(); connect();
+    poll();
     return () => { stopped = true; clearTimeout(pollTimer); clearTimeout(reconnectTimer); socket?.close(); };
   }, [code, key, accept]);
   const join = async name => {

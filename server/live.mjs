@@ -1,6 +1,6 @@
 import {WebSocketServer,WebSocket} from 'ws';
 import {moonSockets} from './moon-sockets.mjs';
-import {roomCodePattern} from './moon-rooms.mjs';
+import {roomCodePattern} from './moon-model.mjs';
 import {rooms,view,playerAction} from './rooms.mjs';
 
 export function attachLive(server,{publicOrigins=''}={}){

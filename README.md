@@ -14,7 +14,7 @@ The earlier Terrace Tamasha, Rang Rumble and Auto Duo prototypes remain under **
 
 Open **Fine, Keep the Moon** from the entrance or the host lobby, or visit `/moon` directly. This two-clerk game runs on two phones or laptops. One clerk quotes 0–5 buttons for a lost object and the other chooses who buys. After eight sales, stamps, family pairs, private orders and button tabs determine the winner. Practice against Mira at `/moon/practice`, or use **Play a friend** to share a private room link. An optional interactive handbook explains both buyer choices.
 
-Friend matches use the same Node service and origin configuration as the party games. The server keeps only a seat-specific view in each response, uses WebSocket updates with an HTTP fallback, and stores the current shift in SQLite. Set `MOON_DB_PATH` to a writable persistent file to retain rooms after a redeploy. The default is `data/moon.sqlite`. An idle live shift expires after 20 minutes and an unused invitation after 24 hours. Use the same browser and invitation to resume a seat. Solo practice is saved on the device and can be played without a room server once the screens are loaded.
+[Play Fine, Keep the Moon](https://tamasha-club.netlify.app/moon). On Netlify, the included edge function serves private rooms at the same origin and stores versioned moves in Netlify Blobs. Clients poll for the other clerk’s decision. On the standalone Node server, the same rules run with WebSocket updates, an HTTP fallback and SQLite. Set `MOON_DB_PATH` to a writable persistent file to retain Node rooms after a redeploy. The default is `data/moon.sqlite`. Both hosts send each clerk only their own order until closing. An idle live shift expires after 20 minutes and an unused invitation after 24 hours. Use the same browser and invitation to resume a seat. Practice is saved on the device.
 
 ## Hosting the whole game (fewest steps)
 
@@ -29,7 +29,7 @@ Open the service's HTTPS URL on the projector laptop. That same URL serves the s
 
 ## Netlify screens + Node game server
 
-Netlify hosts the screens. A running Node web service holds the shared rooms and moves.
+Netlify hosts the screens and the complete Fine, Keep the Moon game. The projector party games also need a running Node web service for their rooms and moves.
 
 1. Create the Node service above and copy its HTTPS URL.
 2. Import this repository into Netlify. Build/publish settings are in `netlify.toml`.

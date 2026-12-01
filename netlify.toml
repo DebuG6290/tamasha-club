@@ -4,6 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  VITE_MOON_BACKEND = "netlify"
 
 [[redirects]]
   from = "/*"
