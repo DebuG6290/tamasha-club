@@ -12,3 +12,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Play a sale on the public Netlify site
+        if: github.ref == 'refs/heads/verify/moon-netlify-invites'
+        run: node scripts/check-public-moon.mjs
