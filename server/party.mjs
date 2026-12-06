@@ -1,5 +1,6 @@
 // Original content for two spoken party games. Secrets never enter the public view.
 import {shuffled} from './engine.mjs';
+import {makeCategory, categorySeconds, advanceCategory, categoryAction, categoryBotAction, categoryView, categoryStandings} from './category.mjs';
 
 export const TOPICS = [
   {label:'Chaat break',words:['Golgappa','Samosa','Bhel puri','Dahi bhalla','Aloo tikki','Pav bhaji','Kachori','Vada pav'],clues:['Queue','Triangle','Crunch','Cold','Round','Butter','Morning','Travel']},
@@ -29,15 +30,17 @@ export const SCALES = [
   ['Small favour','Owe you for a year','Helping'],['One episode','Sun is coming up','Watching TV'],
   ['Low-key plan','Need a spreadsheet','Planning'],['Quick goodbye','Still at the door an hour later','Goodbyes'],
 ];
-export const isParty = kind => kind==='bluff'||kind==='same';
+export const isParty = kind => kind==='bluff'||kind==='same'||kind==='category';
 const choose=(items,random)=>items[Math.min(items.length-1,Math.floor(random()*items.length))];
 function step(g,name){g.step=name;g.epoch++;g.inputs={};}
 export function makeParty(players,kind,random=Math.random,paired=false){
   if(!isParty(kind))throw Error('Unknown party game');
-  if(players.length<4)throw Error('Bring at least four players, or add demo players.');
+  if(kind==='category'&&players.length<2)throw Error('Bring at least two players, or add demo players.');
+  if(kind!=='category'&&players.length<4)throw Error('Bring at least four players, or add demo players.');
   const teams=[...new Set(players.map(p=>p.team))];
   if(kind==='same'&&paired&&teams.some(t=>players.filter(p=>p.team===t).length!==2))throw Error('Pair mode needs complete pairs. Switch to individual mode or fill the pairs.');
   const g={kind,paired:kind==='same'&&paired,round:1,epoch:0,step:'',inputs:{},scores:Object.fromEntries(players.map(p=>[p.id,0])),outcome:null,done:false};
+  if(kind==='category'){return makeCategory(players,random);}
   if(kind==='bluff'){
     g.roleOrder=shuffled(players.map(p=>p.id),random);g.total=players.length;
     g.cards=shuffled(TOPICS.flatMap(topic=>topic.words.map((word,i)=>({topic,word,hint:topic.clues[i]}))),random).slice(0,g.total);
@@ -50,6 +53,7 @@ export function makeParty(players,kind,random=Math.random,paired=false){
 }
 function begin(g,players,random=Math.random){
   g.outcome=null;
+  if(g.kind==='category'){return;}
   if(g.kind==='bluff'){
     g.card=g.cards[g.round-1];g.impostor=g.roleOrder[g.round-1];
     g.order=shuffled(players.map(p=>p.id),random);g.clueIndex=0;g.clues=[];g.ballot=null;step(g,'deal');
@@ -57,7 +61,7 @@ function begin(g,players,random=Math.random){
     Object.assign(g,g.schedule[g.round-1],g.cards[g.round-1]);step(g,'clue');
   }
 }
-export function partySeconds(g){return g.step==='reveal'?12:g.kind==='bluff'?({deal:30,clues:12,discuss:25,vote:20,guess:12}[g.step]||20):g.step==='clue'?40:25;}
+export function partySeconds(g){return g.step==='reveal'?CATEGORY_SECONDS.reveal:g.kind==='category'?CATEGORY_SECONDS.answer:g.kind==='bluff'?({deal:30,clues:12,discuss:25,vote:20,guess:12}[g.step]||20):g.step==='clue'?40:25;}
 function endBluff(g,guessed=null){
   const correct=guessed===g.card.word,escaped=!g.ballot.caught||correct;
   const awarded=escaped?[g.impostor]:g.roleOrder.filter(id=>id!==g.impostor);
@@ -100,8 +104,10 @@ function clueDone(g,players,skipped=false){
 }
 export function advanceParty(g,players){
   if(g.step==='reveal'){
+    if(g.kind==='category'){advanceCategory(g);return;}
     if(g.round===g.total){g.done=true;return}g.round++;begin(g,players);return;
   }
+  if(g.kind==='category'){advanceCategory(g);return;}
   if(g.kind==='bluff'){
     if(g.step==='deal'){step(g,'clues');return}
     if(g.step==='clues'){clueDone(g,players);return}
@@ -110,6 +116,7 @@ export function advanceParty(g,players){
   throw Error('Players are choosing. Wait for their phones or the timer.');
 }
 export function partyTimeout(g,players){
+  if(g.kind==='category'){advanceCategory(g);return;}
   if(g.kind==='bluff'){
     if(g.step==='clues')clueDone(g,players,true);
     else if(g.step==='vote')countVotes(g);
@@ -121,6 +128,7 @@ export function partyAction(g,players,id,a){
   if(a.round!==g.round||a.epoch!==g.epoch||a.step!==g.step)throw Error('That moment has passed. Check the current screen.');
   if(g.step==='reveal'||g.done)throw Error('Wait for the next round.');
   if(g.inputs[id])throw Error('Already locked. Look at the big screen.');
+  if(g.kind==='category'){categoryAction(g,id,a);return;}
   if(g.kind==='bluff'){
     if(g.step==='deal'&&a.type==='ready'){
       g.inputs[id]={ready:true};if(Object.keys(g.inputs).length===players.length)step(g,'clues');return;
@@ -150,6 +158,7 @@ export function partyAction(g,players,id,a){
 }
 export function partyBotAction(g,players){
   const available=players.filter(p=>p.bot&&!g.inputs[p.id]);let p,a;
+  if(g.kind==='category'){if(available.length){p=available[0];categoryBotAction(g,players);return true;}return false;}
   if(g.kind==='bluff'){
     if(g.step==='deal'){p=available[0];a={type:'ready'}}
     if(g.step==='clues'){p=available.find(p=>p.id===g.order[g.clueIndex]);a={type:'clue-done'}}
@@ -164,7 +173,11 @@ export function partyBotAction(g,players){
 export function partyView(g,players,me){
   const game={kind:g.kind,paired:g.paired,round:g.round,total:g.total,step:g.step,epoch:g.epoch,scores:{...g.scores},outcome:g.outcome};
   let priv=null;
-  if(g.kind==='bluff'){
+  if(g.kind==='category'){
+    const cat=g.categories[g.round-1];
+    game.category=cat;game.categories=g.categories.map(c=>c.label);
+    priv=me?{choice:g.inputs[me.id]||null}:null;
+  }else if(g.kind==='bluff'){
     Object.assign(game,{topic:g.card.topic.label,words:g.card.topic.words,order:g.order,speaker:g.order[g.clueIndex]||null,clues:g.clues,accused:g.step==='guess'?g.impostor:null});
     if(me)priv={role:me.id===g.impostor?'bluffer':'informed',word:me.id===g.impostor?null:g.card.word,choice:g.inputs[me.id]||null};
   }else{
@@ -174,6 +187,7 @@ export function partyView(g,players,me){
   return {game,private:priv,locked:Object.keys(g.inputs)};
 }
 export function partyStandings(g,players){
-  const rows=g.kind==='bluff'||!g.paired?players.map(p=>({id:p.id,ids:[p.id],score:g.scores[p.id],detail:g.kind==='bluff'?'Bluffer wins +3 · each catcher wins +2':'Guess points + clue bonuses'})):Object.entries(g.teamScores).map(([team,score])=>({id:team,ids:players.filter(p=>p.team===Number(team)).map(p=>p.id),score,detail:'Points from every pair’s clues'}));
+  if(g.kind==='category')return categoryStandings(g,players);
+  const rows=g.kind==='bluff'||!g.paired?players.map(p=>({id:p.id,ids:[p.id],score:g.scores[p.id],detail:g.kind==='bluff'?'Bluffer wins +3 · each catcher wins +2':'Guess points + clue bonuses'})):Object.entries(g.teamScores).map(([team,score])=>({id:team,ids:players.filter(p=>p.team===Number(team)).map(p=>p.id),score,detail:'Points from every pair\'s clues'}));
   rows.sort((a,b)=>b.score-a.score);rows.forEach((r,i)=>r.rank=i&&r.score===rows[i-1].score?rows[i-1].rank:i+1);return rows;
 }

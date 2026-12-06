@@ -1,6 +1,6 @@
-export const CUP_GAMES=['bluff','same','ducks','race','spot'];
+export const CUP_GAMES=['bluff','same','spot','category'];
 const POINTS=[10,8,6,5,4,3,2,1];
-export const makeCup=()=>({enabled:false,games:['ducks','race','spot','bluff','same'],repeats:1,active:false,completed:false,index:0,playlist:[],matches:[],scores:{}});
+export const makeCup=()=>({enabled:false,games:['spot','bluff','same','category'],repeats:1,active:false,completed:false,index:0,playlist:[],matches:[],scores:{}});
 export function configureCup(cup,a){
   if(typeof a.enabled==='boolean')cup.enabled=a.enabled;
   if(a.games!==undefined){if(!Array.isArray(a.games)||!a.games.length||a.games.some(k=>!CUP_GAMES.includes(k)))throw Error('Choose at least one tournament game.');cup.games=[...new Set(a.games)];}
