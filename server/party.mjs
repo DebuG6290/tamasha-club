@@ -1,6 +1,6 @@
 // Original content for two spoken party games. Secrets never enter the public view.
 import {shuffled} from './engine.mjs';
-import {makeCategory, categorySeconds, advanceCategory, categoryAction, categoryBotAction, categoryView, categoryStandings} from './category.mjs';
+import {makeCategory, CATEGORY_SECONDS, categorySeconds, advanceCategory, categoryAction, categoryBotAction, categoryView, categoryStandings} from './category.mjs';
 
 export const TOPICS = [
   {label:'Chaat break',words:['Golgappa','Samosa','Bhel puri','Dahi bhalla','Aloo tikki','Pav bhaji','Kachori','Vada pav'],clues:['Queue','Triangle','Crunch','Cold','Round','Butter','Morning','Travel']},

@@ -31,6 +31,7 @@ export function CategoryControls({state,me,act}){
   const inputRef=useRef(null);
   const locked=state.locked.includes(me.id);
   const canSubmit=text.trim().length>0&&!locked;
+  const send=a=>act({...a,round:g.round,step:g.step,epoch:g.epoch});
 
   if(state.phase==='lobby')return <div className="phone-lobby"><Character id={me.character} pose={3}/><h1>You're in.</h1><p>Category Dash -- type fast, think unique.</p><span className="waiting-note">Your host will start the game.</span></div>;
   if(state.phase==='results')return null;
@@ -50,7 +51,7 @@ export function CategoryControls({state,me,act}){
           placeholder="Your answer..."
           value={text} maxLength={40}
           onChange={e=>setText(e.target.value)}
-          onKeyDown={e=>{if(e.key==='Enter'&&canSubmit){e.preventDefault();act({type:'answer',text});touchFeedback('lock');setText('');}}}/>
+          onKeyDown={e=>{if(e.key==='Enter'&&canSubmit){e.preventDefault();send({type:'answer',text});touchFeedback('lock');setText('');}}}/>
         <button className="button primary lock-button" disabled={!canSubmit} onClick={()=>{act({type:'answer',text});touchFeedback('lock');setText('');}}>Lock <Check weight="bold"/></button>
       </div>
       <Timer state={state}/>
