@@ -3,7 +3,6 @@ import {ArrowUp,ArrowRight,ArrowDown,ArrowLeft,Shield,HandFist,Check,Gear,Pause,
 import {Character,Timer,CardFace,GAME_INFO,TEAM_COLORS,TEAMS,safeCells} from './shared';
 import {Results} from './Host';
 import {PartyControls} from './PartyGames';
-import {ArcadeControls} from './ArcadeGames';
 import {SpotControls} from './SpotGame';
 import {CategoryControls} from './CategoryDash';
 import {touchFeedback,setPreference} from './audio';
@@ -143,7 +142,6 @@ export function Controller({state,act,live}){
     state.phase==='results'?'results':
     state.game.kind==='spot'?'spot':
     state.game.kind==='category'?'category':
-    ['ducks','race'].includes(state.game.kind)?'arcade':
     ['bluff','same'].includes(state.game.kind)?'party':
     state.game.kind;
 
@@ -172,7 +170,6 @@ export function Controller({state,act,live}){
     {gameView==='results'&&<Results state={state} act={act}/>}
     {gameView==='spot'&&<SpotControls state={state} me={me} act={act} live={live}/>}
     {gameView==='category'&&<CategoryControls state={state} me={me} act={act}/>}
-    {gameView==='arcade'&&<ArcadeControls state={state} me={me} live={live}/>}
     {gameView==='party'&&<PartyControls state={state} me={me} act={act}/>}
     {gameView==='terrace'&&<Terrace state={state} me={me} act={act}/>}
     {gameView==='rang'&&<Rang state={state} me={me} act={act}/>}
