@@ -45,13 +45,13 @@ test('15 rounds end automatically with ties ranked equally and no repeated centr
 test('room flow enforces deadlines, pause, private filtering and tournament progression',()=>{
  const r=roomWithPlayers(),[a,b]=r.players;
  try{
-  hostAction(r,{type:'cup-config',enabled:true,games:['spot','race']});hostAction(r,{type:'start'});assert.equal(r.game.kind,'spot');
+  hostAction(r,{type:'cup-config',enabled:true,games:['spot','category']});hostAction(r,{type:'start'});assert.equal(r.game.kind,'spot');
   expire(r);assert.equal(r.game.step,'search');assert.equal(view(r,r.hostToken).private,null);assert.equal(view(r,a.token).private.hand.length,6);
   hostAction(r,{type:'pause'});assert.throws(()=>playerAction(r,a,action(r.game,a.id)),/paused/);hostAction(r,{type:'pause'});
   r.deadline=Date.now()-1;assert.throws(()=>playerAction(r,a,action(r.game,a.id)),/Time is up/);assert.equal(r.game.step,'reveal');
   expire(r);
   for(let round=2;round<=15;round++){expire(r);playerAction(r,round%2?a:b,action(r.game,(round%2?a:b).id,undefined,round));expire(r);}
-  assert.equal(r.phase,'results');assert.equal(r.cup.matches.length,1);assert.equal(r.cup.matches[0].game,'spot');hostAction(r,{type:'cup-next'});assert.equal(r.game.kind,'race');assert.equal(r.cup.index,1);
+  assert.equal(r.phase,'results');assert.equal(r.cup.matches.length,1);assert.equal(r.cup.matches[0].game,'spot');hostAction(r,{type:'cup-next'});assert.equal(r.game.kind,'category');assert.equal(r.cup.index,1);
  }finally{rooms.delete(r.code);}
 });
 test('stale actions after auto advance cannot claim the new round; rematch clears scores',()=>{
