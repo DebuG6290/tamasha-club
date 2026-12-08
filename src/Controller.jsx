@@ -5,6 +5,7 @@ import {Results} from './Host';
 import {PartyControls} from './PartyGames';
 import {SpotControls} from './SpotGame';
 import {CategoryControls} from './CategoryDash';
+import {SocialArcadePhone} from './SocialArcade';
 import {touchFeedback,setPreference} from './audio';
 
 const dirIcons={up:ArrowUp,right:ArrowRight,down:ArrowDown,left:ArrowLeft,stay:Shield};
@@ -142,6 +143,7 @@ export function Controller({state,act,live}){
     state.phase==='results'?'results':
     state.game.kind==='spot'?'spot':
     state.game.kind==='category'?'category':
+    ['bazaar','pressure'].includes(state.game.kind)?'social':
     ['bluff','same'].includes(state.game.kind)?'party':
     state.game.kind;
 
@@ -170,6 +172,7 @@ export function Controller({state,act,live}){
     {gameView==='results'&&<Results state={state} act={act}/>}
     {gameView==='spot'&&<SpotControls state={state} me={me} act={act} live={live}/>}
     {gameView==='category'&&<CategoryControls state={state} me={me} act={act}/>}
+    {gameView==='social'&&<SocialArcadePhone room={state} act={act}/>}
     {gameView==='party'&&<PartyControls state={state} me={me} act={act}/>}
     {gameView==='terrace'&&<Terrace state={state} me={me} act={act}/>}
     {gameView==='rang'&&<Rang state={state} me={me} act={act}/>}

@@ -1,4 +1,4 @@
-export const CUP_GAMES=['bluff','same','spot','category'];
+export const CUP_GAMES=['bluff','same','spot','category','bazaar','pressure'];
 const POINTS=[10,8,6,5,4,3,2,1];
 export const makeCup=()=>({enabled:false,games:['spot','bluff','same','category'],repeats:1,active:false,completed:false,index:0,playlist:[],matches:[],scores:{}});
 export function configureCup(cup,a){
